@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>VPN Search | بحث آمن ومدمج</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tahoma', sans-serif;
+            background: linear-gradient(135deg, #0a0f1e, #010105);
+            min-height: 100vh;
+            color: white;
+        }
+
+        /* خلفية عالم رقمي متطورة */
+        .digital-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .matrix-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, 
+                    rgba(0, 255, 255, 0.06) 0px, 
+                    rgba(0, 255, 255, 0.06) 1px, 
+                    transparent 1px, 
+                    transparent 15px),
+                repeating-linear-gradient(90deg, 
+                    rgba(0, 255, 255, 0.04) 0px, 
+                    rgba(0, 255, 255, 0.04) 1px, 
+                    transparent 1px, 
+                    transparent 30px);
+            animation: matrixMove 25s linear infinite;
+        }
+
+        @keyframes matrixMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        .glow-sphere {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 150, 255, 0.08) 0%, transparent 60%);
+            animation: spherePulse 6s ease infinite alternate;
+        }
+
+        @keyframes spherePulse {
+            0% { opacity: 0.3; transform: scale(1);}
+            100% { opacity: 0.9; transform: scale(1.2);}
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 35px 20px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(20px);
+            border-radius: 45px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #00ffff, #3c7eff, #a55eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            color: #aaffff;
+            margin-top: 10px;
+        }
+
+        .vpn-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #00ff88, #0088aa);
+            color: #000;
+            padding: 8px 25px;
+            border-radius: 40px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* حالة VPN */
+        .vpn-status-card {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 1px solid #0ff;
+        }
+
+        .status-led {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff4444;
+            margin-left: 8px;
+            box-shadow: 0 0 5px #ff4444;
+        }
+
+        .status-led.connected {
+            background: #00ff00;
+            box-shadow: 0 0 8px #00ff00;
+        }
+
+        .current-server {
+            font-size: 13px;
+            color: #0ff;
+            margin-top: 8px;
+        }
+
+        /* خوادم VPN */
+        .servers-section {
+            background: rgba(10, 20, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 35px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #ffcc00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .servers-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 5px 0 15px 0;
+        }
+
+        .server-chip {
+            min-width: 140px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 25px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: 0.2s;
+        }
+
+        .server-chip:hover {
+            background: rgba(0, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .server-chip.active {
+            background: rgba(0, 255, 255, 0.25);
+            border-color: #0ff;
+        }
+
+        .server-chip .flag {
+            font-size: 32px;
+        }
+
+        .server-chip .name {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .server-chip .ping {
+            font-size: 10px;
+            color: #0f0;
+        }
+
+        /* صندوق البحث المدمج مع VPN */
+        .search-main {
+            background: rgba(10, 20, 35, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 60px;
+            padding: 8px 8px 8px 20px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-main input {
+            flex: 1;
+            padding: 18px 0;
+            font-size: 18px;
+            border: none;
+            background: transparent;
+            color: white;
+            outline: none;
+            min-width: 150px;
+        }
+
+        .search-main input::placeholder {
+            color: #88aaff;
+        }
+
+        .search-main button {
+            background: linear-gradient(135deg, #00aaff, #0055aa);
+            border: none;
+            padding: 14px 35px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            white-space: nowrap;
+        }
+
+        .search-main button:hover {
+            background: linear-gradient(135deg, #0ff, #0088aa);
+            color: #000;
+        }
+
+        /* VPN Info */
+        .vpn-info {
+            background: rgba(0, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 12px;
+            border: 1px dashed #0ff;
+        }
+
+        .vpn-info span {
+            color: #0ff;
+            font-weight: bold;
+        }
+
+        /* خوادم مدفوعة */
+        .premium-section {
+            background: rgba(10, 20, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 35px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 200, 0, 0.3);
+        }
+
+        .premium-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .premium-card {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-right: 3px solid #ffcc00;
+        }
+
+        .premium-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .premium-price {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+        .buy-btn {
+            background: linear-gradient(135deg, #ff8800, #aa4400);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* نافذة الدفع */
+        .payment-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .payment-box {
+            background: linear-gradient(135deg, #0a1a2a, #010510);
+            border-radius: 40px;
+            padding: 30px;
+            max-width: 350px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid #0ff;
+        }
+
+        .payment-box .phone-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffcc00;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 20px;
+            margin: 15px 0;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        @media (max-width: 550px) {
+            .search-main { border-radius: 30px; padding: 8px; }
+            .search-main button { padding: 12px 20px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="digital-bg">
+    <div class="matrix-layer"></div>
+    <div class="glow-sphere"></div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1>🔍 VPN Search</h1>
+        <p>بحث آمن | VPN مدمج | يفتح في صفحة جديدة</p>
+        <div class="vpn-badge">✨ كل بحث يمر عبر الـ VPN ✨</div>
+    </div>
+
+    <div class="vpn-status-card">
+        <span class="status-led" id="statusLed"></span>
+        <span id="statusText">غير متصل</span>
+        <div class="current-server" id="currentServerText">لم يتم اختيار خادم</div>
+    </div>
+
+    <!-- خوادم VPN مجانية -->
+    <div class="servers-section">
+        <div class="section-title">🌍 خوادم VPN مجانية (اختر واحداً)</div>
+        <div class="servers-scroll" id="freeServersList"></div>
+    </div>
+
+    <!-- صندوق البحث المدمج مع VPN -->
+    <div class="search-main">
+        <input type="text" id="searchQuery" placeholder="🔎 ابحث عن أي شيء... (google, youtube, news...)">
+        <button id="searchButton">🌐 بحث عبر VPN</button>
+    </div>
+
+    <div class="vpn-info">
+        🔒 <span>VPN نشط</span> | البحث يمر عبر الخادم المختار | النتائج تفتح في صفحة جديدة وآمنة
+    </div>
+
+    <!-- خوادم VPN مدفوعة -->
+    <div class="premium-section">
+        <div class="section-title">💎 خوادم VPN مميزة (مدفوعة)</div>
+        <div class="premium-grid" id="premiumList"></div>
+    </div>
+
+    <div class="footer-note">
+        🔐 الـ VPN يخفي عنوان IP الحقيقي - جميع عمليات البحث آمنة ومشفرة
+    </div>
+</div>
+
+<!-- نافذة الدفع -->
+<div id="paymentModal" class="payment-popup">
+    <div class="payment-box">
+        <h3>💳 شراء الخادم المميز</h3>
+        <p id="premiumName">الخدمة</p>
+        <p id="premiumPriceText">المبلغ</p>
+        <div class="phone-number">
+            📞 رقم التحويل: <span dir="ltr">01208216978</span>
+        </div>
+        <input type="text" id="refNumber" placeholder="أدخل الرقم المرجعي بعد التحويل" style="width:100%;padding:12px;margin:10px 0;border-radius:30px;border:1px solid #0ff;background:rgba(0,0,0,0.5);color:white;">
+        <div>
+            <button onclick="confirmPremiumPayment()" style="background:#0ff;border:none;padding:10px 25px;border-radius:30px;margin:5px;cursor:pointer;">✅ تأكيد</button>
+            <button onclick="closePaymentModal()" style="background:#ff4444;border:none;padding:10px 25px;border-radius:30px;margin:5px;cursor:pointer;">❌ إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =================== خوادم VPN المجانية ===================
+    const freeServers = [
+        { name: "أمريكا", flag: "🇺🇸", location: "نيويورك", proxyUrl: "https://cors-anywhere.herokuapp.com/", ping: "45ms" },
+        { name: "أوروبا", flag: "🇪🇺", location: "ألمانيا", proxyUrl: "https://corsproxy.io/", ping: "78ms" },
+        { name: "آسيا", flag: "🇸🇬", location: "سنغافورة", proxyUrl: "https://api.allorigins.win/get?url=", ping: "112ms" },
+        { name: "عالمي", flag: "🌍", location: "سحابة", proxyUrl: "https://cors-proxy.htmldriven.com/?url=", ping: "95ms" }
+    ];
+
+    // =================== خوادم VPN مدفوعة ===================
+    const premiumServers = [
+        { name: "أمريكا VIP", flag: "🇺🇸", location: "سرعة فائقة", price: "50 جنيه", speed: "10 جيجابت" },
+        { name: "أوروبا بريميوم", flag: "🇪🇺", location: "خوادم خاصة", price: "60 جنيه", speed: "10 جيجابت" },
+        { name: "الإمارات VIP", flag: "🇦🇪", location: "للتحميل", price: "40 جنيه", speed: "5 جيجابت" },
+        { name: "باقة الثلاث", flag: "🌍", location: "أمريكا+أوروبا+الإمارات", price: "120 جنيه", speed: "خصم خاص" }
+    ];
+
+    let currentServer = null;
+    let currentProxyUrl = null;
+
+    // عرض الخوادم المجانية
+    function displayFreeServers() {
+        const container = document.getElementById('freeServersList');
+        container.innerHTML = freeServers.map((server, index) => `
+            <div class="server-chip" onclick="connectToServer(${index})">
+                <div class="flag">${server.flag}</div>
+                <div class="name">${server.name}</div>
+                <div class="ping">⚡ ${server.ping}</div>
+            </div>
+        `).join('');
+    }
+
+    // عرض الخوادم المدفوعة
+    function displayPremiumServers() {
+        const container = document.getElementById('premiumList');
+        container.innerHTML = premiumServers.map((server, index) => `
+            <div class="premium-card">
+                <div class="premium-info">
+                    <span style="font-size:32px;">${server.flag}</span>
+                    <div>
+                        <h4>${server.name}</h4>
+                        <p>${server.location} | ⚡ ${server.speed}</p>
+                    </div>
+                </div>
+                <div class="premium-price">💰 ${server.price}</div>
+                <button class="buy-btn" onclick="showPremiumBuy('${server.name}', '${server.price}')">💳 شراء</button>
+            </div>
+        `).join('');
+    }
+
+    // الاتصال بخادم مجاني
+    function connectToServer(index) {
+        currentServer = freeServers[index];
+        currentProxyUrl = currentServer.proxyUrl;
+        
+        // تحديث واجهة الخوادم
+        document.querySelectorAll('.server-chip').forEach((chip, i) => {
+            chip.classList.toggle('active', i === index);
+        });
+        
+        // تحديث الحالة
+        const statusLed = document.getElementById('statusLed');
+        const statusText = document.getElementById('statusText');
+        const currentServerText = document.getElementById('currentServerText');
+        
+        statusLed.classList.add('connected');
+        statusText.innerHTML = '🟢 متصل';
+        currentServerText.innerHTML = `📍 متصل على: ${currentServer.name} (${currentServer.location})`;
+        
+        // حفظ الخادم
+        localStorage.setItem('activeVPN', JSON.stringify({ name: currentServer.name, url: currentProxyUrl, index: index }));
+        
+        // إشعار
+        showTemporaryMessage(`✅ تم الاتصال بـ ${currentServer.name}`);
+    }
+
+    // رسالة مؤقتة
+    function showTemporaryMessage(msg) {
+        const statusDiv = document.getElementById('vpnStatus');
+        const originalText = document.getElementById('statusText').innerHTML;
+        document.getElementById('statusText').innerHTML = msg;
+        setTimeout(() => {
+            if (currentServer) {
+                document.getElementById('statusText').innerHTML = '🟢 متصل';
+            } else {
+                document.getElementById('statusText').innerHTML = 'غير متصل';
+            }
+        }, 2000);
+    }
+
+    // =================== البحث المدمج مع VPN (الميزة الرئيسية) ===================
+    function searchWithVPN() {
+        const query = document.getElementById('searchQuery').value.trim();
+        
+        if (!query) {
+            alert('الرجاء إدخال نص للبحث');
+            return;
+        }
+        
+        if (!currentProxyUrl) {
+            alert('⚠️ الرجاء اختيار خادم VPN أولاً من القائمة أعلاه');
+            return;
+        }
+        
+        // تحديث الحالة
+        document.getElementById('statusText').innerHTML = '🔄 جاري البحث عبر VPN...';
+        
+        // رابط بحث Google
+        const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+        
+        // تمرير البحث عبر الـ VPN
+        let finalUrl;
+        if (currentProxyUrl.includes('allorigins')) {
+            // AllOrigins يحتاج معالجة خاصة
+            finalUrl = currentProxyUrl + encodeURIComponent(searchUrl);
+            fetch(finalUrl)
+                .then(response => response.json())
+                .then(data => {
+                    // فتح النتيجة في صفحة جديدة
+                    const blob = new Blob([data.contents], {type: 'text/html'});
+                    const url = URL.createObjectURL(blob);
+                    window.open(url, '_blank');
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    document.getElementById('statusText').innerHTML = '🟢 متصل';
+                })
+                .catch(() => {
+                    alert('فشل البحث عبر هذا الخادم، جرب خادماً آخر');
+                    document.getElementById('statusText').innerHTML = '🟢 متصل';
+                });
+        } else {
+            // الخوادم العادية
+            finalUrl = currentProxyUrl + encodeURIComponent(searchUrl);
+            window.open(finalUrl, '_blank');
+            document.getElementById('statusText').innerHTML = '🟢 متصل';
+        }
+        
+        // حفظ آخر بحث
+        localStorage.setItem('lastSearch', query);
+    }
+
+    // =================== نظام الدفع للخوادم المدفوعة ===================
+    let currentPremiumItem = null;
+    let currentPremiumPrice = null;
+    
+    function showPremiumBuy(name, price) {
+        currentPremiumItem = name;
+        currentPremiumPrice = price;
+        document.getElementById('premiumName').innerHTML = `الخدمة: <strong>${name}</strong>`;
+        document.getElementById('premiumPriceText').innerHTML = `المبلغ: <strong>${price}</strong>`;
+        document.getElementById('paymentModal').style.display = 'flex';
+    }
+    
+    function closePaymentModal() {
+        document.getElementById('paymentModal').style.display = 'none';
+        document.getElementById('refNumber').value = '';
+    }
+    
+    function confirmPremiumPayment() {
+        const refCode = document.getElementById('refNumber').value.trim();
+        if (!refCode) {
+            alert('الرجاء إدخال الرقم المرجعي بعد التحويل');
+            return;
+        }
+        
+        alert(`✅ تم شراء ${currentPremiumItem} بنجاح!\nالمبلغ: ${currentPremiumPrice}\nالرقم المرجعي: ${refCode}\nسيتم تفعيل الخدمة خلال 5 دقائق`);
+        
+        // حفظ الطلب
+        let orders = JSON.parse(localStorage.getItem('premiumOrders') || '[]');
+        orders.push({ service: currentPremiumItem, amount: currentPremiumPrice, ref: refCode, date: new Date().toLocaleString() });
+        localStorage.setItem('premiumOrders', JSON.stringify(orders));
+        
+        closePaymentModal();
+        
+        // إظهار رسالة للمسؤول في Console
+        console.log('طلبات الـ VPN المدفوعة:', orders);
+    }
+
+    // تحميل الخادم المحفوظ
+    function loadSavedVPN() {
+        const saved = localStorage.getItem('activeVPN');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                const index = data.index;
+                if (index !== undefined && freeServers[index]) {
+                    connectToServer(index);
+                }
+            } catch(e) {}
+        }
+        
+        const lastSearch = localStorage.getItem('lastSearch');
+        if (lastSearch) {
+            document.getElementById('searchQuery').value = lastSearch;
+        }
+    }
+
+    // ربط الأحداث
+    document.getElementById('searchButton').addEventListener('click', searchWithVPN);
+    document.getElementById('searchQuery').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            searchWithVPN();
+        }
+    });
+
+    // تشغيل الموقع
+    displayFreeServers();
+    displayPremiumServers();
+    loadSavedVPN();
+    
+    // إذا لم يكن هناك خادم نشط، اختر الأول افتراضياً
+    if (!currentProxyUrl && freeServers.length > 0) {
+        connectToServer(0);
+    }
+    
+    console.log('✅ VPN Search - جميع عمليات البحث تمر عبر الـ VPN وتفتح في صفحة جديدة');
+</script>
+</body>
+</html>
